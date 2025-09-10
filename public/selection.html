@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>功能选择 - 邮箱自动填充工具</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #fa8c16 0%, #faad14 100%);
+            padding: 20px;
+        }
+
+        .selection-container {
+            background: white;
+            padding: 3rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 1rem;
+            font-size: 2rem;
+        }
+
+        .welcome-text {
+            color: #666;
+            margin-bottom: 2.5rem;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .user-info {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            border-left: 4px solid #fa8c16;
+        }
+
+        .user-info strong {
+            color: #fa8c16;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .option-card {
+            padding: 2rem 1.5rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: #333;
+            position: relative;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .option-card:hover {
+            border-color: #fa8c16;
+            background: #fff7e6;
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(250, 140, 22, 0.2);
+        }
+
+        .option-card.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: #f5f5f5;
+        }
+
+        .option-card.disabled:hover {
+            transform: none;
+            box-shadow: none;
+            border-color: #e1e5e9;
+            background: #f5f5f5;
+        }
+
+        .option-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .option-card:hover .option-icon {
+            transform: scale(1.1);
+        }
+
+        .option-card.disabled:hover .option-icon {
+            transform: none;
+        }
+
+        .option-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 0.8rem;
+            color: #333;
+        }
+
+        .option-description {
+            font-size: 0.95rem;
+            color: #666;
+            line-height: 1.5;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        /* 邮箱选择器样式 - 集成到邮箱登录卡片中 */
+        .email-selector {
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .email-select {
+            width: 100%;
+            padding: 0.6rem;
+            border: 2px solid #52c41a;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 0.5rem;
+        }
+
+        .email-select:focus {
+            outline: none;
+            border-color: #52c41a;
+            box-shadow: 0 0 0 2px rgba(82, 196, 26, 0.2);
+        }
+
+        .email-select.error {
+            border-color: #ff4d4f !important;
+            box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.2) !important;
+        }
+        .email-select:hover {
+            border-color: #389e0d;
+        }
+
+        .email-count {
+            color: #52c41a;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .email-option {
+            border-color: #52c41a;
+        }
+
+        .email-option:hover {
+            border-color: #52c41a;
+            background: #f6ffed;
+            box-shadow: 0 8px 25px rgba(82, 196, 26, 0.2);
+        }
+
+        .platform-option {
+            border-color: #1677ff;
+        }
+
+        .platform-option:hover {
+            border-color: #1677ff;
+            background: #e6f7ff;
+            box-shadow: 0 8px 25px rgba(22, 119, 255, 0.2);
+        }
+
+        .loading {
+            display: none;
+            margin-top: 1rem;
+            color: #fa8c16;
+            font-weight: bold;
+        }
+
+        .message {
+            margin-top: 1rem;
+            padding: 0.8rem;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .message.success {
+            background: #f6ffed;
+            color: #52c41a;
+            border: 1px solid #b7eb8f;
+        }
+
+        .message.error {
+            background: #fff2f0;
+            color: #f5222d;
+            border: 1px solid #ffccc7;
+        }
+
+        .logout-section {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid #e1e5e9;
+        }
+
+        .logout-btn {
+            padding: 0.8rem 1.5rem;
+            background: #f5f5f5;
+            color: #666;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #fff2f0;
+            border-color: #f5222d;
+            color: #f5222d;
+        }
+
+        .feature-highlight {
+            background: linear-gradient(45deg, #fa8c16, #faad14);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            transform: rotate(15deg);
+        }
+
+        .platform-url {
+            font-size: 0.8rem;
+            color: #1677ff;
+            margin-top: 0.5rem;
+            font-family: monospace;
+        }
+
+        @media (max-width: 768px) {
+            .options-container {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            
+            .selection-container {
+                padding: 2rem;
+                margin: 10px;
+            }
+            
+            .option-card {
+                min-height: 200px;
+                padding: 1.5rem;
+            }
+            
+            .option-icon {
+                font-size: 2.5rem;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="selection-container">
+        <h1>欢迎使用自动填充工具</h1>
+        <div class="user-info">
+            <p>👋 欢迎回来，<strong id="username">用户</strong>！请选择您需要的功能：</p>
+        </div>
+        
+        <div class="options-container">
+            <!-- 邮箱登录卡片 - 集成邮箱选择功能 -->
+            <div class="option-card email-option" id="emailOption">
+                <div class="option-icon">📧</div>
+                <div class="option-title">邮箱登录</div>
+                <div class="option-description">
+                    自动填充邮箱登录信息
+                </div>
+                
+                <!-- 邮箱选择器集成在卡片内 -->
+                <div class="email-selector">
+                    <select id="emailSelect" class="email-select">
+                        <option value="">正在加载邮箱列表...</option>
+                    </select>
+                    <div class="email-count" id="emailCount">正在查询绑定邮箱...</div>
+                </div>
+            </div>
+            
+            <!-- HK平台卡片 -->
+            <div class="option-card platform-option" onclick="startHKPlatform()">
+                <div class="option-icon">🏢</div>
+                <div class="option-title">HK业务平台</div>
+                <div class="option-description">
+                    自动填充HK业务管理平台<br>
+                </div>
+            </div>
+        </div>
+        
+        <div class="loading" id="loading">
+            🔄 正在启动浏览器，请稍候...
+        </div>
+        <div class="message" id="message"></div>
+
+        <div class="logout-section">
+            <button class="logout-btn" onclick="logout()">退出登录</button>
+        </div>
+    </div>
+
+    <script>
+        let userEmailAccounts = [];
+        let selectedEmailAccount = null;
+
+        // 页面加载时检查用户信息并加载邮箱列表
+        window.addEventListener('load', async () => {
+            const userInfo = sessionStorage.getItem('userInfo');
+            if (!userInfo) {
+                window.location.href = '/';
+                return;
+            }
+
+            try {
+                const user = JSON.parse(userInfo);
+                document.getElementById('username').textContent = user.UserName || '用户';
+                
+                // 加载用户邮箱列表
+                await loadUserEmailAccounts();
+            } catch (error) {
+                console.error('解析用户信息失败:', error);
+                document.getElementById('username').textContent = '用户';
+            }
+        });
+
+        // 加载用户邮箱列表
+        async function loadUserEmailAccounts() {
+            try {
+                const response = await fetch('/user-email-accounts');
+                const data = await response.json();
+                
+                const emailSelect = document.getElementById('emailSelect');
+                const emailCount = document.getElementById('emailCount');
+                const emailOption = document.getElementById('emailOption');
+                
+                if (data.success && data.emailAccounts) {
+                    userEmailAccounts = data.emailAccounts;
+                    
+                    // 清空选择框
+                    emailSelect.innerHTML = '<option value="">请选择邮箱账户</option>';
+                    
+                    // 添加邮箱选项
+                    userEmailAccounts.forEach((account, index) => {
+                        const option = document.createElement('option');
+                        option.value = index;
+                        option.textContent = account.Email;
+                        emailSelect.appendChild(option);
+                    });
+                    
+                    // 更新邮箱数量显示
+                    emailCount.textContent = `共 ${userEmailAccounts.length} 个绑定邮箱`;
+                    
+                    // 如果没有邮箱，禁用邮箱登录选项
+                    if (userEmailAccounts.length === 0) {
+                        emailSelect.innerHTML = '<option value="">暂无绑定邮箱</option>';
+                        emailCount.textContent = '暂无绑定邮箱';
+                        emailOption.classList.add('disabled');
+                        emailOption.onclick = null;
+                    } else {
+                        // 修改这里：添加检查邮箱选择的点击事件
+                        emailOption.onclick = function() {
+                            if (!selectedEmailAccount) {
+                                // 如果没有选择邮箱，高亮选择框并提示
+                                emailSelect.focus();
+                                emailSelect.style.borderColor = '#ff4d4f';
+                                emailSelect.style.boxShadow = '0 0 0 2px rgba(255, 77, 79, 0.2)';
+                                showMessage('❌ 请先从下拉框中选择一个邮箱账户', 'error');
+                                
+                                // 3秒后恢复正常样式
+                                setTimeout(() => {
+                                    emailSelect.style.borderColor = '';
+                                    emailSelect.style.boxShadow = '';
+                                }, 3000);
+                                return;
+                            }
+                            startEmailAutofill();
+                        };
+                    }
+                } else {
+                    emailSelect.innerHTML = '<option value="">加载邮箱失败</option>';
+                    emailCount.textContent = data.error || '加载失败';
+                    emailOption.classList.add('disabled');
+                    emailOption.onclick = null;
+                }
+            } catch (error) {
+                console.error('加载邮箱列表失败:', error);
+                const emailSelect = document.getElementById('emailSelect');
+                const emailCount = document.getElementById('emailCount');
+                const emailOption = document.getElementById('emailOption');
+                
+                emailSelect.innerHTML = '<option value="">网络错误</option>';
+                emailCount.textContent = '网络错误';
+                emailOption.classList.add('disabled');
+                emailOption.onclick = null;
+            }
+        }
+
+        // 邮箱选择变化事件
+        document.addEventListener('DOMContentLoaded', () => {
+            const emailSelect = document.getElementById('emailSelect');
+            
+            // 阻止选择器的点击事件冒泡到父元素
+            emailSelect.addEventListener('click', function(event) {
+                event.stopPropagation();
+            });
+            
+            // 阻止选择器的鼠标按下事件冒泡
+            emailSelect.addEventListener('mousedown', function(event) {
+                event.stopPropagation();
+            });
+            
+            emailSelect.addEventListener('change', function() {
+                const selectedIndex = this.value;
+                
+                if (selectedIndex !== '' && userEmailAccounts[selectedIndex]) {
+                    selectedEmailAccount = userEmailAccounts[selectedIndex];
+                    console.log('已选择邮箱:', selectedEmailAccount.Email);
+                    
+                    // 选择完成后，恢复选择框的正常样式
+                    this.style.borderColor = '';
+                    this.style.boxShadow = '';
+                } else {
+                    selectedEmailAccount = null;
+                }
+            });
+        });
+
+        // 启动邮箱自动填充
+        async function startEmailAutofill() {
+            if (!selectedEmailAccount) {
+                showMessage('❌ 请先选择一个邮箱账户', 'error');
+                return;
+            }
+        
+            const loadingEl = document.getElementById('loading');
+            const messageEl = document.getElementById('message');
+            
+            try {
+                loadingEl.style.display = 'block';
+                messageEl.style.display = 'none';
+        
+                // 将选中的邮箱信息存储到localStorage中供自动填充使用
+                localStorage.setItem('autoFillAccount', JSON.stringify(selectedEmailAccount));
+        
+                // 将选中的邮箱账户信息发送给服务器
+                const response = await fetch('/start-email-autofill', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ selectedAccount: selectedEmailAccount })
+                });
+        
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage(`✅ 邮箱浏览器已启动，将使用 ${selectedEmailAccount.Email} 进行自动填充`, 'success');
+                } else {
+                    showMessage('❌ ' + (result.error || '启动失败，请重试'), 'error');
+                }
+            } catch (error) {
+                console.error('启动邮箱自动填充失败:', error);
+                showMessage('❌ 网络错误，请检查连接后重试', 'error');
+            } finally {
+                loadingEl.style.display = 'none';
+            }
+        }
+
+        // 启动HK平台
+        async function startHKPlatform() {
+            const loadingEl = document.getElementById('loading');
+            const messageEl = document.getElementById('message');
+            
+            try {
+                loadingEl.style.display = 'block';
+                messageEl.style.display = 'none';
+                loadingEl.textContent = '🔄 正在启动HK业务平台，请稍候...';
+
+                const response = await fetch('/start-hk-platform', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage('✅ HK业务平台已启动，请在新窗口中完成登录', 'success');
+                } else {
+                    showMessage('❌ ' + (result.error || 'HK平台启动失败，请重试'), 'error');
+                }
+            } catch (error) {
+                console.error('启动HK平台失败:', error);
+                showMessage('❌ 网络错误，请检查连接后重试', 'error');
+            } finally {
+                loadingEl.style.display = 'none';
+                loadingEl.textContent = '🔄 正在启动浏览器，请稍候...';
+            }
+        }
+
+        // 退出登录
+        async function logout() {
+            try {
+                const response = await fetch('/logout', { method: 'POST' });
+                const result = await response.json();
+                
+                if (result.success) {
+                    sessionStorage.removeItem('userInfo');
+                    localStorage.removeItem('autoFillAccount');
+                    window.location.href = '/';
+                } else {
+                    showMessage('❌ 退出登录失败', 'error');
+                }
+            } catch (error) {
+                console.error('退出登录失败:', error);
+                sessionStorage.removeItem('userInfo');
+                localStorage.removeItem('autoFillAccount');
+                window.location.href = '/';
+            }
+        }
+
+        // 显示消息
+        function showMessage(message, type) {
+            const messageEl = document.getElementById('message');
+            messageEl.textContent = message;
+            messageEl.className = `message ${type}`;
+            messageEl.style.display = 'block';
+
+            setTimeout(() => {
+                messageEl.style.display = 'none';
+            }, 5000);
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === '1' || event.key === 'e' || event.key === 'E') {
+                startEmailAutofill();
+            } else if (event.key === '2' || event.key === 'h' || event.key === 'H') {
+                startHKPlatform();
+            } else if (event.key === 'Escape') {
+                logout();
+            }
+        });
+    </script>
+</body>
+</html>

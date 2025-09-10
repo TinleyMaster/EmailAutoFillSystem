@@ -1,0 +1,67 @@
+{
+  "name": "email-autofill-system",
+  "version": "1.0.0",
+  "main": "main.js",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^4.18.2",
+    "mssql": "^11.0.1",
+    "nodemailer": "^7.0.6",
+    "playwright": "^1.40.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "server": "node server.js",
+    "dev": "NODE_ENV=development node server.js",
+    "prod": "NODE_ENV=production node server.js",
+    "electron": "chcp 65001 && electron .",
+    "build": "electron-builder",
+    "build:win32": "electron-builder --win --ia32",
+    "build:win64": "electron-builder --win --x64",
+    "build:all": "electron-builder --win --ia32 --x64"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "devDependencies": {
+    "electron": "^37.4.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.example.emailautofill",
+    "productName": "自动填充工具",
+    "files": [
+      "**/*",
+      ".env"
+    ],
+    "win": {
+      "icon": "icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "ia32"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64",
+            "ia32"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "directories": {
+      "output": "dist"
+    }
+  }
+}

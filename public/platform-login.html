@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HK业务管理平台 - 自动登录</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #fa8c16 0%, #faad14 100%);
+            padding: 20px;
+        }
+
+        .platform-container {
+            background: white;
+            padding: 3rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 1rem;
+            font-size: 2rem;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 2.5rem;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .platform-card {
+            padding: 2.5rem;
+            border: 3px solid #52c41a;
+            border-radius: 12px;
+            background: #f6ffed;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .platform-card:hover {
+            border-color: #389e0d;
+            background: #f0f9e8;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(82, 196, 26, 0.3);
+        }
+
+        .platform-icon {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        .platform-name {
+            font-weight: bold;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+            color: #333;
+        }
+
+        .platform-desc {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .platform-url {
+            font-size: 0.9rem;
+            color: #1677ff;
+            background: #e6f7ff;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-family: monospace;
+            margin-bottom: 1rem;
+        }
+
+        .start-btn {
+            background: #52c41a;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+
+        .start-btn:hover {
+            background: #389e0d;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(82, 196, 26, 0.3);
+        }
+
+        .start-btn:disabled {
+            background: #d9d9d9;
+            color: #999;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .back-btn {
+            padding: 0.8rem 1.5rem;
+            background: #f5f5f5;
+            color: #666;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #e6f7ff;
+            border-color: #1677ff;
+            color: #1677ff;
+        }
+
+        .loading {
+            display: none;
+            margin: 1rem 0;
+            color: #fa8c16;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .message {
+            margin: 1rem 0;
+            padding: 1rem;
+            border-radius: 6px;
+            display: none;
+            font-weight: bold;
+        }
+
+        .message.success {
+            background: #f6ffed;
+            color: #52c41a;
+            border: 1px solid #b7eb8f;
+        }
+
+        .message.error {
+            background: #fff2f0;
+            color: #f5222d;
+            border: 1px solid #ffccc7;
+        }
+
+        .message.info {
+            background: #e6f7ff;
+            color: #1677ff;
+            border: 1px solid #91d5ff;
+        }
+
+        .feature-badge {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: linear-gradient(45deg, #52c41a, #73d13d);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            transform: rotate(15deg);
+        }
+
+        .user-info {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            border-left: 4px solid #fa8c16;
+        }
+
+        .user-info strong {
+            color: #fa8c16;
+        }
+
+        @media (max-width: 768px) {
+            .platform-container {
+                padding: 2rem;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .platform-icon {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="platform-container">
+        <h1>HK业务管理平台</h1>
+        <p class="subtitle">点击下方按钮，自动跳转到HK业务管理平台并填充登录信息</p>
+        
+        <div class="user-info">
+            <p>👋 当前用户：<strong id="username">用户</strong></p>
+        </div>
+        
+        <div class="platform-card" onclick="startHKPlatform()">
+            <div class="feature-badge">立即使用</div>
+            <div class="platform-icon">🏢</div>
+            <div class="platform-name">HK业务管理平台</div>
+            <div class="platform-desc">
+                自动跳转到HK业务管理系统<br>
+                自动填充您的登录凭据<br>
+                快速访问业务功能
+            </div>
+            <div class="platform-url">http://47.57.188.218:8090/Home/Login</div>
+            <button class="start-btn" id="startBtn" onclick="event.stopPropagation(); startHKPlatform();">
+                🚀 立即登录 HK平台
+            </button>
+        </div>
+
+        <div class="loading" id="loading">
+            🔄 正在启动浏览器并跳转到HK平台，请稍候...
+        </div>
+
+        <div class="message" id="message"></div>
+        
+        <div>
+            <a href="/selection" class="back-btn">← 返回选择页面</a>
+        </div>
+    </div>
+
+    <script>
+        // 检查用户是否已登录
+        window.addEventListener('load', () => {
+            const userInfo = sessionStorage.getItem('userInfo');
+            if (!userInfo) {
+                window.location.href = '/';
+                return;
+            }
+
+            try {
+                const user = JSON.parse(userInfo);
+                document.getElementById('username').textContent = user.UserName || '用户';
+            } catch (error) {
+                console.error('解析用户信息失败:', error);
+                document.getElementById('username').textContent = '用户';
+            }
+        });
+
+        // 启动HK平台
+        async function startHKPlatform() {
+            const loadingEl = document.getElementById('loading');
+            const messageEl = document.getElementById('message');
+            const startBtn = document.getElementById('startBtn');
+            
+            try {
+                // 显示加载状态
+                loadingEl.style.display = 'block';
+                messageEl.style.display = 'none';
+                startBtn.disabled = true;
+                startBtn.textContent = '正在启动...';
+
+                const response = await fetch('/start-hk-platform', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage('✅ HK平台浏览器已启动，请在新窗口中完成登录', 'success');
+                    startBtn.textContent = '✅ 启动成功';
+                    
+                    // 3秒后恢复按钮状态
+                    setTimeout(() => {
+                        startBtn.disabled = false;
+                        startBtn.textContent = '🚀 立即登录 HK平台';
+                    }, 3000);
+                } else {
+                    showMessage('❌ ' + (result.error || '启动失败，请重试'), 'error');
+                    startBtn.disabled = false;
+                    startBtn.textContent = '🚀 立即登录 HK平台';
+                }
+            } catch (error) {
+                console.error('启动HK平台失败:', error);
+                showMessage('❌ 网络错误，请检查连接后重试', 'error');
+                startBtn.disabled = false;
+                startBtn.textContent = '🚀 立即登录 HK平台';
+            } finally {
+                loadingEl.style.display = 'none';
+            }
+        }
+
+        // 显示消息
+        function showMessage(message, type) {
+            const messageEl = document.getElementById('message');
+            messageEl.textContent = message;
+            messageEl.className = `message ${type}`;
+            messageEl.style.display = 'block';
+
+            // 5秒后自动隐藏消息
+            setTimeout(() => {
+                messageEl.style.display = 'none';
+            }, 5000);
+        }
+
+        // 添加键盘快捷键支持
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                startHKPlatform();
+            } else if (event.key === 'Escape') {
+                window.location.href = '/selection';
+            }
+        });
+
+        // 添加页面提示
+        document.addEventListener('DOMContentLoaded', () => {
+            const hint = document.createElement('div');
+            hint.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                background: rgba(0, 0, 0, 0.8);
+                color: white;
+                padding: 0.8rem;
+                border-radius: 6px;
+                font-size: 0.8rem;
+                z-index: 1000;
+            `;
+            hint.innerHTML = `
+                💡 快捷键提示：<br>
+                按 Enter 或 空格 - 启动HK平台<br>
+                按 ESC - 返回选择页面
+            `;
+            document.body.appendChild(hint);
+
+            // 3秒后隐藏提示
+            setTimeout(() => {
+                if (document.body.contains(hint)) {
+                    hint.style.opacity = '0';
+                    hint.style.transition = 'opacity 0.5s ease';
+                    setTimeout(() => {
+                        if (document.body.contains(hint)) {
+                            document.body.removeChild(hint);
+                        }
+                    }, 500);
+                }
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
